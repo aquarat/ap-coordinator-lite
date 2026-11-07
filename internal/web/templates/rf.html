@@ -1,0 +1,98 @@
+{{define "title"}}RF{{end}}
+{{define "main"}}
+<h1>RF</h1>
+<p class="muted small">How busy the air is. <b>Your channels</b> comes from what each AP measures on its operating channel every minute (no scanning involved).
+<b>Spectrum survey</b> is the per-channel result of the AP's last RF scan. <a href="/rf/neighbors">Neighbouring networks</a> ({{.Neighbours}} heard in the last hour) come from the APs' dedicated scanning radio.</p>
+
+<form method="get" action="/rf" class="row tbl-controls">
+  <label class="opt">Period
+    <select name="range" data-autosubmit>{{range .Ranges}}<option value="{{index . 0}}" {{if eq (index . 0) $.Range}}selected{{end}}>{{index . 1}}</option>{{end}}</select>
+  </label>
+  <noscript><button>Show</button></noscript>
+</form>
+
+{{range .APs}}{{$ap := .}}
+<section class="panel">
+<h2>{{.Name}} <span class="muted small">{{.Mode}}</span></h2>
+<h3>Your channels</h3>
+<div class="tbl-wrap"><table class="data">
+<thead><tr><th>Band</th><th class="num">Channel</th><th class="num">Width</th><th class="num" title="Average share of airtime the channel was busy">Busy, avg</th><th class="num" title="95th percentile of per-minute busy">Busy, p95</th><th class="num">Peak</th><th title="Busy split: this AP's own traffic vs other networks and interference">Ours / others</th><th title="Average busy by hour of day, local time">By hour of day</th><th>Hourly trend</th></tr></thead>
+<tbody>
+{{range .Radios}}
+<tr>
+  <td class="nowrap">{{band .Band}}</td><td class="num">{{.Channel}}</td><td class="num">{{.Width}} MHz</td>
+  {{with .U}}
+  <td class="num"><b>{{printf "%.0f" .AvgBusy}}%</b></td><td class="num">{{printf "%.0f" .P95Busy}}%</td><td class="num">{{.MaxBusy}}%</td>
+  <td class="split-cell">{{splitBar .AvgOurs .AvgOther}}
+    <span class="small muted">{{printf "%.0f" .AvgOurs}}% ours · {{printf "%.0f" .AvgOther}}% others</span></td>
+  <td>{{hourBars .Hourly}}</td>
+  <td class="trend">{{sparkline .Series}}</td>
+  {{else}}<td colspan="6" class="muted">No samples in this period.</td>{{end}}
+</tr>
+{{end}}
+</tbody></table></div>
+
+<h3>Spectrum survey (last RF scan)</h3>
+{{if .Scans}}
+<div class="spectra">
+{{range .Scans}}
+<div class="spectrum-card">
+  <div class="spectrum-head"><b>{{band .Band}}</b>{{if .Width}} <span class="muted small">at {{.Width}} MHz</span>{{end}} <span class="small {{if .Stale}}bad{{else}}muted{{end}}">scanned {{ago .ScanTS}}{{with .Previous}} · {{len .}} earlier scan(s) kept{{end}}</span></div>
+  {{spectrumBars .}}
+  <div class="small muted">Bar: % busy per channel (number above). Below: channel, then interference in dBm. Highlighted: the channel in use now.</div>
+</div>
+{{end}}
+</div>
+{{else}}<p class="muted">No survey yet.</p>{{end}}
+</section>
+{{end}}
+
+<section class="panel" id="scan">
+<h2>Run an RF scan (quick scan)</h2>
+<p class="small muted">Scans one band's channels on that band's client-serving radio (the dedicated scan radio isn't used for this), at the radio's current width, about 15–30 s per band.
+Clients stay connected but the radio briefly leaves its channel: <b>the latency impact is not measured yet</b>. The old controller ran this every night at 03:00. One band at a time per AP; “All bands” runs 5 → 2.4 → 6 GHz. Results replace the survey above; each scan is logged on the Events page (type <code>rf scan</code>).</p>
+<form method="post" action="/rf/schedule" class="row schedule">
+  <label class="check"><input type="checkbox" name="enabled" {{if .Schedule.Enabled}}checked{{end}}> Routine scans</label>
+  <label class="opt">every
+    <select name="every">{{range .ScheduleIntervals}}<option value="{{.}}" {{if eq . $.Schedule.EveryHours}}selected{{end}}>{{.}} hours</option>{{end}}</select>
+  </label>
+  <button>Save</button>
+  <span class="small muted">{{if .Schedule.Enabled}}On: all bands on every managed AP, next at {{.NextScan.Format "Mon 15:04"}}.{{else}}Off: scans only run when you press a button below.{{end}}
+  Runs line up with 03:00 (e.g. every 6 hours = 03:00, 09:00, 15:00, 21:00).</span>
+</form>
+<div class="cards">
+{{range .Scans}}
+<div class="card">
+  <h3>{{.Name}}</h3>
+  {{if .Managed}}
+  <form method="post" action="/rf/scan" class="row">
+    <input type="hidden" name="mac" value="{{.MAC}}">
+    <button name="band" value="ng" {{if .Busy}}disabled{{end}}>2.4 GHz</button>
+    <button name="band" value="na" {{if .Busy}}disabled{{end}}>5 GHz</button>
+    <button name="band" value="6e" {{if .Busy}}disabled{{end}}>6 GHz</button>
+    <button name="band" value="all" {{if .Busy}}disabled{{end}}>All bands</button>
+  </form>
+  {{else}}<p class="muted small">Only managed APs can be scanned.</p>{{end}}
+  {{with .Status}}
+    {{with .Current}}{{if not .Result}}
+    <p class="scan-live"><b>{{band .Band}} at {{.Width}} MHz:</b>
+      {{if .Delivered.IsZero}}queued, waiting for the AP's next check-in{{else if .SawScanning.IsZero}}sent, waiting for the AP to start{{else}}scanning{{end}}
+      {{with .Progress}}· {{len .}} channel(s) reported{{end}}</p>{{end}}{{end}}
+    {{with .Queue}}<p class="small muted">Queued (sent on the AP's next check-ins, one at a time): {{range .}}{{band .Band}} {{end}}</p>{{end}}
+    {{with .Last}}<table class="mini">{{range .}}<tr><td>{{band .Band}}/{{.Width}}</td><td class="{{if ne .Result "done"}}bad{{end}}">{{.Result}}</td><td class="muted">{{secs .Delivered .Finished}}</td><td class="muted">{{ago .Finished.Unix}} by {{.RequestedBy}}</td></tr>{{end}}</table>{{end}}
+  {{end}}
+</div>
+{{end}}
+</div>
+</section>
+
+<section class="panel">
+<h2>Strongest neighbouring networks <a class="more" href="/rf/neighbors">all</a></h2>
+<div class="cards">
+{{range $b := .Bands}}{{with index $.Strongest $b}}
+<div class="card"><h3>{{band $b}}</h3>
+<table class="mini">{{range .}}<tr><td>{{if .ESSID}}{{.ESSID}}{{else}}<span class="muted">(hidden)</span>{{end}}</td><td class="muted">ch {{.Channel}}</td><td>{{.Signal}} dBm</td></tr>{{end}}</table>
+</div>{{end}}{{end}}
+</div>
+</section>
+{{end}}

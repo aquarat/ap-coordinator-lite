@@ -1,0 +1,56 @@
+{{define "table"}}
+<form class="tbl" method="get" action="{{.Def.Path}}" data-table{{if .Def.AutoRefresh}} data-refresh="{{.Def.AutoRefresh}}"{{end}}>
+  <input type="hidden" name="t" value="1">
+  <input type="hidden" name="sort" value="{{.State.Sort}}">
+  <input type="hidden" name="desc" value="{{if .State.Desc}}1{{else}}0{{end}}">
+  <div class="tbl-controls">
+    <input type="search" name="q" value="{{.State.Q}}" placeholder="Search all columns" aria-label="Search" autocomplete="off">
+    {{range .Def.Options}}{{$o := .}}
+    <label class="opt">{{.Label}}
+      <select name="o.{{.Key}}">
+        {{range .Choices}}<option value="{{index . 0}}" {{if eq (index . 0) ($.Opt $o.Key)}}selected{{end}}>{{index . 1}}</option>{{end}}
+      </select>
+    </label>
+    {{end}}
+    <label class="opt check"><input type="checkbox" name="filters" {{if .State.ShowFilters}}checked{{end}}> Column filters</label>
+    <details class="colpick">
+      <summary>Columns</summary>
+      <div class="colpick-list">
+        {{range .Def.Cols}}<label class="check"><input type="checkbox" name="col" value="{{.Key}}" {{if $.Shown .Key}}checked{{end}}> {{.Label}}</label>{{end}}
+      </div>
+    </details>
+    <noscript><button>Apply</button></noscript>
+    <a class="reset" href="{{.Def.Path}}?reset=1" title="Back to the default columns, sorting and filters">Reset</a>
+  </div>
+  <div id="tbl">{{template "tablebody" .}}</div>
+</form>
+{{end}}
+
+{{define "tablebody"}}
+{{with .Summary}}<div class="tbl-summary">{{.}}</div>{{end}}
+{{if not .State.ShowFilters}}{{range $k, $v := .State.Filters}}<input type="hidden" name="f.{{$k}}" value="{{$v}}">{{end}}{{end}}
+<div class="tbl-wrap">
+<table class="data">
+<thead>
+<tr>{{range .Visible}}{{$l := $.SortFor .Key}}<th class="{{.Class}}"{{with .Title}} title="{{.}}"{{end}}><a href="{{$l.Href}}" data-sort="{{$l.Sort}}" data-desc="{{$l.Desc}}">{{.Label}}{{with $l.Arrow}} <span class="arrow">{{.}}</span>{{end}}</a></th>{{end}}</tr>
+{{if .State.ShowFilters}}
+<tr class="filter-row">{{range .Visible}}<th><input type="text" name="f.{{.Key}}" value="{{$.Filter .Key}}" placeholder="{{if eq .Kind 1}}&gt;5, 1..9{{else if eq .Kind 2}}&lt;1h, &gt;7d{{else}}filter{{end}}" aria-label="Filter {{.Label}}" autocomplete="off"></th>{{end}}</tr>
+{{end}}
+</thead>
+<tbody>
+{{range .Rows}}{{$r := .}}
+<tr{{with .Class}} class="{{.}}"{{end}}>{{range $.Visible}}{{$c := $r.Cell .Key}}<td class="{{.Class}}">{{if $c.HTML}}{{$c.HTML}}{{else}}{{$c.Text}}{{end}}</td>{{end}}</tr>
+{{else}}
+<tr><td colspan="{{len .Visible}}" class="muted">Nothing matches.</td></tr>
+{{end}}
+</tbody>
+</table>
+</div>
+<div class="tbl-foot">
+  <span class="muted">{{if ge .Total 0}}{{.Total}} rows{{if gt .Total .Count}}, showing {{.From}}–{{.To}}{{end}}{{else if .Count}}rows {{.From}}–{{.To}}{{else}}0 rows{{end}}{{if and (not .State.ShowFilters) .ActiveFilters}} · {{.ActiveFilters}} saved column filter(s) not applied while filters are off{{end}}</span>
+  {{if ge .Prev 0}}<a href="{{.PageHref .Prev}}" data-page="{{.Prev}}">← Previous</a>{{end}}
+  {{if ge .Next 0}}<a href="{{.PageHref .Next}}" data-page="{{.Next}}">Next →</a>{{end}}
+  {{with .Note}}<span class="muted small">{{.}}</span>{{end}}
+  {{if .State.ShowFilters}}<span class="muted small">Filters: text matches anywhere; <code>=x</code> exact; <code>!x</code> excludes; numbers <code>&gt;5</code> <code>&lt;=3</code> <code>1..9</code>; times <code>&lt;1h</code> (newer than) <code>&gt;7d</code> (older than).</span>{{end}}
+</div>
+{{end}}

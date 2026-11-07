@@ -1,0 +1,5 @@
+research/private/
+/bin/
+*.db
+*.db-wal
+*.db-shm

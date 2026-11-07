@@ -1,0 +1,63 @@
+{{define "title"}}{{if .Client.Name}}{{.Client.Name}}{{else}}{{.Client.MAC}}{{end}}{{end}}
+{{define "main"}}
+{{$c := .Client}}
+<h1>{{if $c.Name}}{{$c.Name}}{{else if $c.Hostname}}{{$c.Hostname}}{{else}}{{$c.MAC}}{{end}}
+  {{with .Live}}<span class="badge {{scoreClass .Score.Score}}">{{if .HasScore}}{{.Score.Score}}{{else}}–{{end}}</span>{{end}}</h1>
+<p class="muted"><span class="mono">{{$c.MAC}}</span>{{if $c.Hostname}} · {{$c.Hostname}}{{end}} · first seen {{ago $c.FirstSeen}} · last seen {{ago $c.LastSeen}}</p>
+{{with .Lease}}<p class="muted small">Router: {{if .Comment}}“{{.Comment}}” · {{end}}{{if .HostName}}host {{.HostName}} · {{end}}{{.Address}}{{if .Status}} ({{.Status}}){{end}}{{if not .Dynamic}} · static lease{{end}}</p>{{end}}
+{{if $c.Blocked}}<p class="bad"><b>Blocked.</b> Managed APs refuse this client{{with .Unenforced}}; not enforced on {{range $i, $n := .}}{{if $i}}, {{end}}{{$n}}{{end}} (not in managed mode){{end}}.</p>{{end}}
+
+{{with .Live}}
+<section class="panel">
+<h2>Now</h2>
+<p>On <b>{{.APName}}</b>, {{.ESSID}}, {{band .Band}} channel {{.Channel}}{{if .IsMLO}} (MLO){{end}} · {{.Signal}} dBm · {{mbps .TxRate}}/{{mbps .RxRate}} Mbit/s · {{.NSS}} streams · connected {{dur .Uptime}} · IP {{.IP}}{{if .Is11r}} · fast roaming{{end}}</p>
+{{if .HasScore}}
+<h3>Why this score</h3>
+<div class="tbl-wrap"><table class="data components">
+<tr><th>Criterion</th><th>Score</th><th>Weight</th><th>Measured</th></tr>
+{{range .Score.Components}}
+<tr><td>{{.Name}}</td><td><span class="badge {{scoreClass .Score}}">{{.Score}}</span></td><td>{{printf "%.2f" .Weight}}</td><td class="muted">{{.Reason}}</td></tr>
+{{end}}
+</table></div>
+<p class="small muted">The AP's own (undocumented) satisfaction figure: {{.Satisfaction}}. How ours works: docs/experience-score.md.</p>
+{{else}}<p class="muted">Score appears after two samples (about two minutes).</p>{{end}}
+</section>
+{{end}}
+
+<div class="charts">
+  <div><h3>Score, 24 h</h3>{{sparkline .ScoreSeries}}</div>
+  <div><h3>Signal (dBm), 24 h</h3>{{sparkline .Signal}}</div>
+  <div><h3>Rate (Mbit/s), 24 h</h3>{{sparkline .Rate}}</div>
+</div>
+
+<section class="panel">
+<h2>Settings</h2>
+<form method="post" action="/clients/{{$c.MAC}}" class="stack">
+  <label>Name <input name="name" value="{{$c.Name}}" maxlength="64"></label>
+  <label>Note <input name="note" value="{{$c.Note}}" maxlength="256"></label>
+  <label>Lock to access point
+    <select name="fixed_ap_mac">
+      <option value="">no (roam freely)</option>
+      {{range .APs}}<option value="{{.MAC}}" {{if eq .MAC $c.FixedAPMAC}}selected{{end}}>{{.Name}}</option>{{end}}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="blocked" {{if $c.Blocked}}checked{{end}}> Block (disable) this client</label>
+  <p class="small muted">Lock and block take effect on APs in managed mode{{with .Unenforced}}; {{range $i, $n := .}}{{if $i}}, {{end}}{{$n}}{{end}} {{if eq (len .) 1}}is{{else}}are{{end}} not managed, so they ignore it{{end}}. Saving pushes a new config to managed APs.</p>
+  <button>Save</button>
+</form>
+</section>
+
+<h2>Events, 7 days</h2>
+{{template "eventrows" .}}
+{{end}}
+{{define "eventrows"}}
+<div class="tbl-wrap"><table class="data">
+<tr><th>Time</th><th>Type</th><th>SSID</th><th>Detail</th></tr>
+{{range .Events}}
+<tr class="ev-{{.Type}}">
+  <td class="nowrap">{{ts .TS}}</td><td>{{.Type}}</td><td>{{.ESSID}}</td>
+  <td class="muted">{{with index .Detail "auth_rssi"}}rssi {{.}} {{end}}{{with index .Detail "wpa_auth_failures"}}· {{.}} WPA failures {{end}}{{with index .Detail "dns_timeouts"}}· {{.}} DNS timeouts {{end}}{{with index .Detail "ip_assign_type"}}· {{.}} {{end}}{{with index .Detail "sta_dc_reason"}}· {{.}}{{end}}</td>
+</tr>
+{{else}}<tr><td colspan="4" class="muted">No events.</td></tr>{{end}}
+</table></div>
+{{end}}

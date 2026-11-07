@@ -1,0 +1,64 @@
+{{define "title"}}Overview{{end}}
+{{define "main"}}
+<section class="tiles">
+  <div class="tile"><div class="label">Wi-Fi experience</div><div class="big {{scoreClass .SiteScore}}">{{if lt .SiteScore 0}}–{{else}}{{.SiteScore}}{{end}}</div><div class="sub">worst 10%: {{if lt .P10 0}}–{{else}}{{.P10}}{{end}}</div></div>
+  <div class="tile"><div class="label">Clients</div><div class="big">{{.Stations}}</div><div class="sub">{{range $b, $n := .Bands}}{{band $b}} {{$n}} · {{end}}</div></div>
+  <div class="tile"><div class="label">Access points</div><div class="big">{{len .APs}}</div><div class="sub">{{range .APs}}{{if .Online}}●{{else}}○{{end}} {{end}}</div></div>
+</section>
+
+<h2>Access points</h2>
+<div class="cards">
+{{range .APs}}
+  <a class="card" href="/devices/{{.MAC}}">
+    <div class="card-head">
+      <span class="dot {{if .Online}}on{{else}}off{{end}}"></span>
+      <strong>{{.Name}}</strong>
+      <span class="badge {{scoreClass .Score}}">{{if lt .Score 0}}–{{else}}{{.Score}}{{end}}</span>
+      {{if index $.MemHigh .MAC}}<span class="tag tag-bad" title="memory at or above the watchdog's warning level for over an hour">memory {{.Mem}}%</span>{{end}}
+    </div>
+    <div class="muted">{{.Model}} · {{.IP}} · fw {{.Version}} · mode <b>{{.Mode}}</b> · seen {{ago .LastSeen}}</div>
+    <table class="mini">
+      {{range .Radios}}<tr><td>{{band .Band}}</td><td>ch {{.Channel}} / {{.BW}} MHz</td><td>{{.NumSta}} clients</td><td>{{.CUTotal}}% busy</td></tr>{{end}}
+    </table>
+  </a>
+{{end}}
+</div>
+
+{{if .Pending}}
+<h2>Unadopted devices <span class="tag">experimental</span></h2>
+<p class="small muted">Devices informing with the factory default key. Adoption is experimental and untested{{if not .AdoptionEnabled}}, and disabled (start with -allow-adoption){{end}}.</p>
+<div class="tbl-wrap"><table class="data"><tr><th>MAC</th><th>Model</th><th>IP</th><th>Firmware</th><th></th></tr>
+{{range .Pending}}<tr><td class="mono">{{.MAC}}</td><td>{{.Model}}</td><td>{{.IP}}</td><td>{{.Version}}</td>
+<td>{{if $.AdoptionEnabled}}<form method="post" action="/adopt/{{.MAC}}" class="row"><input name="confirm" placeholder='type "adopt"' autocomplete="off"><button>Adopt</button></form>{{end}}</td></tr>{{end}}
+</table></div>
+{{end}}
+
+<h2>Lowest-scoring clients</h2>
+<div class="tbl-wrap"><table class="data">
+<tr><th>Client</th><th>AP</th><th>Band</th><th>Signal</th><th>Score</th><th>Main issue</th></tr>
+{{range .Worst}}
+<tr>
+  <td><a href="/clients/{{.MAC}}">{{.Name}}</a></td><td>{{.APName}}</td><td>{{band .Band}}</td><td>{{.Signal}} dBm</td>
+  <td><span class="badge {{scoreClass .Score.Score}}">{{if .HasScore}}{{.Score.Score}}{{else}}–{{end}}</span></td>
+  <td class="muted">{{with .Worst}}{{.Name}}: {{.Reason}}{{end}}</td>
+</tr>
+{{else}}<tr><td colspan="6" class="muted">No clients yet.</td></tr>{{end}}
+</table></div>
+
+<h2>Recent events <a class="more" href="/events">all</a></h2>
+{{template "eventrows" .}}
+{{end}}
+
+{{define "eventrows"}}
+<div class="tbl-wrap"><table class="data">
+<tr><th>Time</th><th>Type</th><th>Client</th><th>SSID</th><th>Detail</th></tr>
+{{range .Events}}
+<tr class="ev-{{.Type}}">
+  <td class="nowrap">{{ts .TS}}</td><td>{{.Type}}</td>
+  <td>{{if .ClientMAC}}<a class="mono" href="/clients/{{.ClientMAC}}">{{.ClientMAC}}</a>{{end}}</td>
+  <td>{{.ESSID}}</td>
+  <td class="muted">{{with index .Detail "auth_rssi"}}rssi {{.}} {{end}}{{with index .Detail "wpa_auth_failures"}}· {{.}} WPA failures {{end}}{{with index .Detail "dns_timeouts"}}· {{.}} DNS timeouts {{end}}{{with index .Detail "sta_dc_reason"}}· {{.}}{{end}}</td>
+</tr>
+{{else}}<tr><td colspan="5" class="muted">No events.</td></tr>{{end}}
+</table></div>
+{{end}}

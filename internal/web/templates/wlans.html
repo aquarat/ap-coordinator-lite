@@ -1,0 +1,29 @@
+{{define "title"}}Networks{{end}}
+{{define "main"}}
+<h1>Wi-Fi networks</h1>
+<p class="muted">Edits apply to access points in <b>managed</b> mode only.</p>
+<div class="tbl-wrap"><table class="data">
+<tr><th>SSID</th><th>Security</th><th>Bands</th><th>Network</th><th>Options</th><th></th></tr>
+{{range .WLANs}}
+<tr {{if .Element}}class="muted"{{end}}>
+  <td>{{if .Element}}{{.Name}} <span class="tag">internal adoption WLAN</span>{{else}}<b>{{.Name}}</b>{{end}}{{if not (.Doc.Bool "enabled" true)}} <span class="tag">disabled</span>{{end}}{{if .Doc.Bool "hide_ssid" false}} <span class="tag">hidden</span>{{end}}</td>
+  <td>{{.Security}}</td>
+  <td>{{range .Bands}}{{.}} {{end}}</td>
+  <td>{{.Network}}</td>
+  <td class="small">{{if .Doc.Bool "fast_roaming_enabled" false}}802.11r {{end}}{{if .Doc.Bool "mlo_enabled" false}}MLO {{end}}{{if .Doc.Bool "bss_transition" false}}BSS-transition {{end}}{{if .Doc.Bool "enhanced_iot" false}}IoT {{end}}{{if .Doc.Bool "proxy_arp" false}}proxy-ARP{{end}}</td>
+  <td>{{if not .Element}}<a href="/wlans/{{.ID}}">edit</a>{{end}}</td>
+</tr>
+{{end}}
+</table></div>
+
+<section class="panel">
+<h2>Hidden UniFi adoption network</h2>
+<p class="small muted">The UniFi controller broadcasts a hidden <code>element-…</code> network on every radio so UniFi
+devices can be adopted over Wi-Fi. Nothing here needs it. Turning it off removes it from
+<b>managed</b> APs on their next config push (other interfaces keep their names){{with .Unmanaged}}; {{range $i, $n := .}}{{if $i}}, {{end}}{{$n}}{{end}} will keep broadcasting it until managed{{end}}.</p>
+<form method="post" action="/settings/element-adopt" class="row">
+  <label class="check"><input type="checkbox" name="enabled" {{if .ElementOn}}checked{{end}}> Broadcast the hidden adoption network</label>
+  <button>Save</button>
+</form>
+</section>
+{{end}}

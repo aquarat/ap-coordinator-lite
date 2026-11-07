@@ -1,0 +1,102 @@
+{{define "title"}}Settings{{end}}
+{{define "main"}}
+<h1>Settings</h1>
+
+<section class="panel">
+<h2>API keys</h2>
+<p class="small muted">Read-only access to <code>/api/v1</code> for scripts and agents: send <code>Authorization: Bearer &lt;key&gt;</code>.
+{{with .APIOnLAN}}Reachable on the LAN at <code>{{.}}</code>, and{{else}}Reachable{{end}} through this site at <code>/api/v1/</code> (which also needs the SSO login, so scripts use the LAN address). <code>GET /api/v1/</code> lists the endpoints.</p>
+{{if .NewKey}}
+<div class="newkey">
+  <p><b>New key “{{.NewKeyName}}”.</b> Copy it now: it is not stored and won't be shown again.</p>
+  <input class="mono" readonly value="{{.NewKey}}" aria-label="New API key">
+</div>
+{{end}}
+<form method="post" action="/settings/api-keys" class="row">
+  <input name="name" placeholder="Name, e.g. who or what uses it" maxlength="64" required aria-label="Key name">
+  <button>Create key</button>
+</form>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th>Name</th><th>Key</th><th>Access</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+<tbody>
+{{range .Keys}}
+<tr{{if .RevokedAt}} class="row-offline"{{end}}>
+  <td>{{.Name}}</td><td class="mono">{{.Prefix}}…</td><td>{{.Scope}}</td>
+  <td class="nowrap">{{ago .CreatedAt}} by {{.CreatedBy}}</td>
+  <td class="nowrap">{{if .LastUsed}}{{ago .LastUsed}}{{else}}never{{end}}</td>
+  <td>{{if .RevokedAt}}<span class="tag">revoked {{ago .RevokedAt}}</span>{{else}}
+    <form method="post" action="/settings/api-keys/{{.ID}}/revoke"><button class="danger">Revoke</button></form>{{end}}</td>
+</tr>
+{{else}}<tr><td colspan="6" class="muted">No keys yet.</td></tr>{{end}}
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="panel" id="memory">
+<h2>AP memory watchdog</h2>
+<p class="small muted">Watches each AP's memory use (sampled every minute). <b>Warn only</b> logs a “memory high” event when an AP stays at or above the warning level for an hour, and flags it on the overview.
+<b>Warn and reboot</b> also reboots an AP that stays at or above the reboot level for an hour, but only between 03:30 and 05:00, only while every other AP is online and has been up for an hour,
+at most once per AP every 3 days and never two APs within 20 hours. The reboot is the controller's own reboot command, sent to managed APs only; it has not yet been used on these APs.
+Restarts of any kind are logged as “ap restarted” events. Background: <code>docs/memory.md</code>.</p>
+<form method="post" action="/settings/memory" class="row">
+  <label>Mode <select name="mode">{{range .MemModes}}<option value="{{index . 0}}" {{if eq (index . 0) $.MemWatch.Mode}}selected{{end}}>{{index . 1}}</option>{{end}}</select></label>
+  <label>Warn at <input name="warn_pct" type="number" min="50" max="98" step="1" value="{{printf "%.0f" .MemWatch.WarnPct}}" class="num-in"> %</label>
+  <label>Reboot at <input name="reboot_pct" type="number" min="50" max="99" step="1" value="{{printf "%.0f" .MemWatch.RebootPct}}" class="num-in"> %</label>
+  <button>Save</button>
+</form>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th>AP</th><th>Memory used</th><th>Up</th><th title="Linear fit since boot, leaving out the first hour">Growth since boot</th><th>At this rate, reboot level in</th><th>Status</th><th>Watchdog reboot now?</th></tr></thead>
+<tbody>
+{{range .MemStatus}}
+<tr>
+  <td class="nowrap"><a href="/devices/{{.MAC}}">{{.Name}}</a></td>
+  <td class="num nowrap">{{printf "%.1f" .Mem}}%{{if .TotalMB}} <span class="muted small">of {{.TotalMB}} MB</span>{{end}}</td>
+  <td class="nowrap">{{uptime .Uptime}}</td>
+  <td class="nowrap">{{with .Trend}}{{printf "%+.2f" .PctPerDay}} %/day{{if .MBPerDay}} <span class="muted small">({{printf "%+.1f" .MBPerDay}} MB/day, {{printf "%.0f" .Hours}} h of data)</span>{{end}}{{else}}<span class="muted">needs 6 h of data since boot</span>{{end}}</td>
+  <td class="nowrap">{{with .Trend}}{{if .DaysToReboot}}about {{printf "%.0f" .DaysToReboot}} days{{else}}<span class="muted">not growing</span>{{end}}{{else}}<span class="muted">–</span>{{end}}</td>
+  <td>{{if .HighSince}}<span class="tag tag-bad">high since {{ago .HighSince}}</span>{{else}}ok{{end}}{{if .LastReboot}} <span class="muted small">· last watchdog reboot {{ago .LastReboot}}</span>{{end}}</td>
+  <td class="small">{{if .RebootBlocked}}<span class="muted">no: {{.RebootBlocked}}</span>{{else}}yes, if over {{printf "%.0f" $.MemWatch.RebootPct}}% for an hour{{end}}</td>
+</tr>
+{{else}}<tr><td colspan="7" class="muted">No APs.</td></tr>{{end}}
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>Router (MikroTik) leases</h2>
+{{with .Router}}
+{{if .Configured}}
+<p>Reading DHCP leases from <code>{{.Addr}}</code> as <code>{{.User}}</code> (read-only RouterOS API).
+{{if not .LastOK.IsZero}}Last sync {{ago .LastOK.Unix}}: {{.Leases}} leases.{{else}}Not synced yet.{{end}}</p>
+{{if .LastError}}<p class="bad">Last error ({{ago .LastErrorAt.Unix}}): {{.LastError}}</p>{{end}}
+{{else}}
+<p class="muted">Not configured. Client names fall back to the router's DHCP comments and host names once it is: see <code>docs/router.md</code> for the read-only router login and the <code>APC_ROUTER_*</code> settings.</p>
+{{end}}
+{{end}}
+</section>
+
+<section class="panel">
+<h2>Syslog receiver</h2>
+{{with .Syslog}}
+<p>{{.Received}} datagrams since start, {{.Stored}} stored, {{.Undecodable}} undecodable, {{.Unknown}} from unknown devices.
+Last {{if .LastAt.IsZero}}never{{else}}{{ago .LastAt.Unix}}{{end}}. Kept {{days $.SyslogRetention}}. <a href="/logs">View logs</a></p>
+{{else}}<p class="muted">Off.</p>{{end}}
+</section>
+
+<section class="panel">
+<h2>Audit log</h2>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th>When</th><th>Who</th><th>What</th><th>Detail</th></tr></thead>
+<tbody>
+{{range .Audit}}<tr><td class="nowrap">{{ago .TS}}</td><td>{{.User}}</td><td>{{.Action}}</td><td class="small muted">{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="muted">Nothing yet.</td></tr>{{end}}
+</tbody>
+</table>
+</div>
+</section>
+{{end}}

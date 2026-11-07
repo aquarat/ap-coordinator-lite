@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{block "title" .}}Wi-Fi{{end}} · ap-coordinator-lite</title>
+<link rel="stylesheet" href="{{asset "style.css"}}">
+{{with .Refresh}}<meta http-equiv="refresh" content="{{.}}">{{end}}
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">ap-coordinator-lite</a>
+  <nav>
+    <a href="/" {{if eq .Page "overview"}}aria-current="page"{{end}}>Overview</a>
+    <a href="/clients" {{if or (eq .Page "clients") (eq .Page "client")}}aria-current="page"{{end}}>Clients</a>
+    <a href="/events" {{if eq .Page "events"}}aria-current="page"{{end}}>Events</a>
+    <a href="/logs" {{if eq .Page "logs"}}aria-current="page"{{end}}>Logs</a>
+    <a href="/rf" {{if or (eq .Page "rf") (eq .Page "neighbors")}}aria-current="page"{{end}}>RF</a>
+    <a href="/wlans" {{if or (eq .Page "wlans") (eq .Page "wlan")}}aria-current="page"{{end}}>Networks</a>
+    <a href="/settings" {{if eq .Page "settings"}}aria-current="page"{{end}}>Settings</a>
+  </nav>
+  <span class="user">{{.User}}</span>
+</header>
+<main>
+{{block "main" .}}{{end}}
+</main>
+<footer>
+  {{if .HasUpstream}}{{if .UpstreamOK.IsZero}}Old controller: not reached since start{{else}}Old controller last answered {{ago .UpstreamOK.Unix}}{{end}}{{else}}ap-coordinator-lite · no upstream controller{{end}}
+</footer>
+<script src="{{asset "table.js"}}" defer></script>
+</body>
+</html>

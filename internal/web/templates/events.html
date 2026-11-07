@@ -1,0 +1,6 @@
+{{define "title"}}Events{{end}}
+{{define "main"}}
+<h1>Events</h1>
+<p class="muted small">Connection events the APs report (association, failures, DNS timeouts, roams). Kept 90 days.</p>
+{{template "table" .Table}}
+{{end}}

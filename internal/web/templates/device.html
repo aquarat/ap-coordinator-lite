@@ -1,0 +1,100 @@
+{{define "title"}}{{.AP.Name}}{{end}}
+{{define "main"}}
+{{$ap := .AP}}
+<h1><span class="dot {{if $ap.Online}}on{{else}}off{{end}}"></span> {{$ap.Name}} <span class="badge {{scoreClass $ap.Score}}">{{if lt $ap.Score 0}}–{{else}}{{$ap.Score}}{{end}}</span></h1>
+<p class="muted">{{$ap.Model}} · <span class="mono">{{$ap.MAC}}</span> · {{$ap.IP}} · firmware {{$ap.Version}} · seen {{ago $ap.LastSeen}}{{if $ap.Temp}} · {{$ap.Temp}}°C{{end}}{{if $ap.CPU}} · CPU {{$ap.CPU}}% · memory {{$ap.Mem}}%{{end}}</p>
+
+<section class="panel">
+<h2>Control mode</h2>
+<p>Current: <b>{{$ap.Mode}}</b>. Config version on the AP <span class="mono">{{$ap.ReportedCfgVersion}}</span>{{if $ap.CfgVersion}}, ours <span class="mono">{{$ap.CfgVersion}}</span>{{end}}.</p>
+<ul class="modes">
+  <li><b>managed</b>: ap-coordinator-lite pushes its generated config whenever it changes (settings, networks, blocked or locked clients).</li>
+  <li><b>observe</b>: ap-coordinator-lite answers every check-in with “no change”; the AP keeps its current config. Use it to hold one AP back while trying a risky change on the other.</li>
+  {{if $.HasUpstream}}<li><b>proxy</b>: the old UniFi controller stays in charge; ap-coordinator-lite only watches.</li>{{end}}
+</ul>
+<form method="post" action="/devices/{{$ap.MAC}}/mode" class="row">
+  <select name="mode">
+    {{if or $.HasUpstream (eq $ap.Mode "proxy")}}<option value="proxy" {{if eq $ap.Mode "proxy"}}selected{{end}}>proxy</option>{{end}}
+    <option value="observe" {{if eq $ap.Mode "observe"}}selected{{end}}>observe</option>
+    <option value="managed" {{if eq $ap.Mode "managed"}}selected{{end}}>managed</option>
+  </select>
+  <input name="confirm" placeholder="type the MAC to confirm managed" autocomplete="off">
+  <button>Set mode</button>
+</form>
+<p><a href="/devices/{{$ap.MAC}}/config">View the config ap-coordinator-lite would push</a></p>
+</section>
+
+<h2>Radios</h2>
+<div class="tbl-wrap"><table class="data">
+<tr><th>Band</th><th>Channel</th><th>Width</th><th>Power</th><th>Clients</th><th>Busy</th><th>Other networks</th><th>Noise</th><th>SSIDs</th></tr>
+{{range $ap.Radios}}
+<tr><td>{{band .Band}}</td><td>{{.Channel}}</td><td>{{.BW}} MHz</td><td>{{.TxPower}} dBm</td><td>{{.NumSta}}</td><td>{{.CUTotal}}%</td><td>{{.CUInterf}}%</td><td>{{.Noise}} dBm</td><td>{{range .SSIDs}}{{.}} {{end}}</td></tr>
+{{end}}
+</table></div>
+
+<div class="charts">
+  <div><h3>Experience, 24 h</h3>{{sparkline .ScoreSeries}}</div>
+  <div><h3>Clients, 24 h</h3>{{sparkline .StaSeries}}</div>
+  {{range $band, $s := .CU}}<div><h3>{{band $band}} channel busy %</h3>{{sparkline $s}}</div>{{end}}
+  <div><h3>Memory used %, 7 days</h3>{{sparkline .MemSeries}}
+    {{with .Mem}}<p class="small muted">Up {{uptime .Uptime}}.
+    {{with .Trend}}Since boot: {{printf "%+.2f" .PctPerDay}} %/day{{if .MBPerDay}} ({{printf "%+.1f" .MBPerDay}} MB/day){{end}}{{if .DaysToReboot}}, about {{printf "%.0f" .DaysToReboot}} days to the reboot level{{end}}.{{else}}Growth rate once there are 6 h of data since boot.{{end}}
+    {{if .HighSince}}<span class="tag tag-bad">memory high since {{ago .HighSince}}</span>{{end}}
+    <a href="/settings#memory">Watchdog: {{$.MemWatch.Mode}}</a></p>{{end}}
+  </div>
+</div>
+
+<section class="panel">
+<h2>Settings</h2>
+<p class="small muted">Saved here, applied when this AP is in managed mode.</p>
+<form method="post" action="/devices/{{$ap.MAC}}/settings" class="stack wide-form">
+  <div class="form-grid">
+  <label>Name <input name="name" value="{{$ap.Name}}" maxlength="64"></label>
+  <label>LED
+    <select name="led_override">
+      {{range $v := (list "default" "on" "off")}}<option value="{{$v}}" {{if eq $v $.LED}}selected{{end}}>{{$v}}</option>{{end}}
+    </select>
+  </label>
+  </div>
+  <div class="form-grid">
+  {{range .RadioSettings}}
+  {{$r := .}}
+  <fieldset><legend>{{band .Band}} ({{.Name}})</legend>
+    <label>Channel
+      <select name="{{.Name}}.channel">
+        <option value="auto" {{if eq .Channel "auto"}}selected{{end}}>auto</option>
+        {{range .Channels}}<option value="{{.}}" {{if eq (print .) $r.Channel}}selected{{end}}>{{.}}</option>{{end}}
+      </select>
+    </label>
+    <label>Width
+      <select name="{{.Name}}.ht">{{range .Widths}}<option value="{{.}}" {{if eq . $r.HT}}selected{{end}}>{{.}} MHz</option>{{end}}</select>
+    </label>
+    <label>Transmit power
+      <select name="{{.Name}}.tx_power_mode">{{range .PowerModes}}<option value="{{.}}" {{if eq . $r.TxPowerMode}}selected{{end}}>{{.}}</option>{{end}}</select>
+    </label>
+    <label>Custom power (dBm, {{.MinTx}}–{{.MaxTx}}) <input name="{{.Name}}.tx_power" type="number" min="{{.MinTx}}" max="{{.MaxTx}}" value="{{.TxPower}}"></label>
+  </fieldset>
+  {{end}}
+  </div>
+  <button>Save settings</button>
+</form>
+</section>
+
+<h2>Clients on this AP</h2>
+{{template "stationtable" .Stations}}
+{{end}}
+
+{{define "stationtable"}}
+<div class="tbl-wrap"><table class="data">
+<tr><th>Client</th><th>SSID</th><th>Band</th><th>Signal</th><th>Rate ↓/↑</th><th>Connected</th><th>Score</th><th>Main issue</th></tr>
+{{range .}}
+<tr>
+  <td><a href="/clients/{{.MAC}}">{{.Name}}</a><div class="muted mono small">{{.IP}}</div></td>
+  <td>{{.ESSID}}</td><td>{{band .Band}}{{if .IsMLO}} · MLO{{end}}</td>
+  <td>{{.Signal}} dBm</td><td>{{mbps .TxRate}}/{{mbps .RxRate}}</td><td>{{dur .Uptime}}</td>
+  <td><span class="badge {{scoreClass .Score.Score}}">{{if .HasScore}}{{.Score.Score}}{{else}}–{{end}}</span></td>
+  <td class="muted small">{{with .Worst}}{{.Name}}: {{.Reason}}{{end}}</td>
+</tr>
+{{else}}<tr><td colspan="8" class="muted">None.</td></tr>{{end}}
+</table></div>
+{{end}}

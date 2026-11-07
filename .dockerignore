@@ -1,0 +1,4 @@
+bin/
+research/
+.git/
+*.db*

@@ -1,0 +1,18 @@
+[
+ {
+  "_id": {
+   "$oid": "660000000000000000000001"
+  },
+  "anonymous_id": "redacted-78e3a5f0",
+  "attr_hidden_id": "default",
+  "attr_no_delete": true,
+  "desc": "Default",
+  "external_id": {
+   "$binary": {
+    "base64": "qD9simk/6fv/XdaaYVjKiw==",
+    "subType": "04"
+   }
+  },
+  "name": "default"
+ }
+]

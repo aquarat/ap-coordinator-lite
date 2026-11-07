@@ -1,0 +1,6 @@
+{{define "title"}}Logs{{end}}
+{{define "main"}}
+<h1>AP logs</h1>
+<p class="muted small">Remote syslog from the APs (UDP 5514, decrypted with each AP's syslog key). Every line is kept for 14 days, then deleted. Also available via the API (<code>/api/v1/logs</code>).</p>
+{{template "table" .Table}}
+{{end}}

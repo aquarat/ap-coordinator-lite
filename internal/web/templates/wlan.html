@@ -1,0 +1,33 @@
+{{define "title"}}{{.W.Name}}{{end}}
+{{define "main"}}
+{{$w := .W}}
+<h1>{{$w.Name}}</h1>
+<form method="post" action="/wlans/{{$w.ID}}" class="stack panel">
+  <label>SSID <input name="name" value="{{$w.Name}}" maxlength="32" required></label>
+  <label>Passphrase <input name="x_passphrase" type="password" placeholder="unchanged" autocomplete="new-password" minlength="8" maxlength="63"></label>
+  <label>Security
+    <select name="security">{{range .Presets}}<option value="{{.ID}}" {{if eq .ID $w.Security}}selected{{end}}>{{.Label}}</option>{{end}}</select>
+  </label>
+  <fieldset><legend>Bands</legend>
+    {{$b := $w.Bands}}
+    <label class="check"><input type="checkbox" name="wlan_bands" value="2g" {{range $b}}{{if eq . "2g"}}checked{{end}}{{end}}> 2.4 GHz</label>
+    <label class="check"><input type="checkbox" name="wlan_bands" value="5g" {{range $b}}{{if eq . "5g"}}checked{{end}}{{end}}> 5 GHz</label>
+    <label class="check"><input type="checkbox" name="wlan_bands" value="6g" {{range $b}}{{if eq . "6g"}}checked{{end}}{{end}}> 6 GHz (WPA3 only)</label>
+  </fieldset>
+  <label>Network
+    <select name="networkconf_id">{{range .Networks}}<option value="{{.ID}}" {{if eq .ID ($w.Doc.String "networkconf_id")}}selected{{end}}>{{.Name}}{{if .Doc.Bool "vlan_enabled" false}} (VLAN {{.Doc.Int "vlan" 0}}){{end}}</option>{{end}}</select>
+  </label>
+  <fieldset><legend>Options</legend>
+    <label class="check"><input type="checkbox" name="enabled" {{if $w.Doc.Bool "enabled" true}}checked{{end}}> Enabled</label>
+    <label class="check"><input type="checkbox" name="hide_ssid" {{if $w.Doc.Bool "hide_ssid" false}}checked{{end}}> Hidden</label>
+    <label class="check"><input type="checkbox" name="fast_roaming_enabled" {{if $w.Doc.Bool "fast_roaming_enabled" false}}checked{{end}}> Fast roaming (802.11r)</label>
+    <label class="check"><input type="checkbox" name="bss_transition" {{if $w.Doc.Bool "bss_transition" false}}checked{{end}}> BSS transition (802.11v)</label>
+    <label class="check"><input type="checkbox" name="mlo_enabled" {{if $w.Doc.Bool "mlo_enabled" false}}checked{{end}}> Multi-link (Wi-Fi 7 MLO)</label>
+    <label class="check"><input type="checkbox" name="uapsd_enabled" {{if $w.Doc.Bool "uapsd_enabled" false}}checked{{end}}> U-APSD power save</label>
+    <label class="check"><input type="checkbox" name="proxy_arp" {{if $w.Doc.Bool "proxy_arp" false}}checked{{end}}> Proxy ARP</label>
+    <label class="check"><input type="checkbox" name="enhanced_iot" {{if $w.Doc.Bool "enhanced_iot" false}}checked{{end}}> Enhanced IoT</label>
+    <label class="check"><input type="checkbox" name="l2_isolation" {{if $w.Doc.Bool "l2_isolation" false}}checked{{end}}> Client isolation</label>
+  </fieldset>
+  <button>Save</button>
+</form>
+{{end}}

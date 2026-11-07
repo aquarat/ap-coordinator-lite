@@ -1,0 +1,45 @@
+[
+ {
+  "_id": "770000000000000000000001",
+  "blocked": false,
+  "first_seen": 1760000000,
+  "hostname": "laptop",
+  "is_guest": false,
+  "is_wired": false,
+  "last_seen": 1762300000,
+  "mac": "02:11:22:00:00:01",
+  "name": "Laptop",
+  "site_id": {
+   "$oid": "660000000000000000000001"
+  }
+ },
+ {
+  "_id": "770000000000000000000002",
+  "blocked": false,
+  "first_seen": 1760000000,
+  "fixed_ap_enabled": true,
+  "fixed_ap_mac": "94:2a:6f:00:10:2e",
+  "hostname": "tv",
+  "is_guest": false,
+  "is_wired": false,
+  "last_seen": 1762300000,
+  "mac": "02:11:22:00:00:02",
+  "name": "Living area TV",
+  "site_id": {
+   "$oid": "660000000000000000000001"
+  }
+ },
+ {
+  "_id": "770000000000000000000003",
+  "blocked": true,
+  "first_seen": 1760000000,
+  "hostname": "unknown",
+  "is_guest": false,
+  "is_wired": false,
+  "last_seen": 1761000000,
+  "mac": "02:11:22:00:00:03",
+  "site_id": {
+   "$oid": "660000000000000000000001"
+  }
+ }
+]

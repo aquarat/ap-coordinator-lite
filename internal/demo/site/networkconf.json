@@ -1,0 +1,68 @@
+[
+ {
+  "_id": {
+   "$oid": "660000000000000000000004"
+  },
+  "attr_hidden_id": "LAN",
+  "attr_no_delete": true,
+  "auto_scale_enabled": true,
+  "dhcpd_enabled": true,
+  "dhcpd_start": "192.168.1.6",
+  "dhcpd_stop": "192.168.1.254",
+  "dhcpdv6_dns_auto": true,
+  "dhcpdv6_enabled": false,
+  "dhcpdv6_leasetime": 86400,
+  "dhcpdv6_start": "::2",
+  "dhcpdv6_stop": "::7d1",
+  "dhcpguard_enabled": false,
+  "domain_name": "localdomain",
+  "external_id": {
+   "$binary": {
+    "base64": "u9duut2XXwHwOJTzwzQ1SA==",
+    "subType": "04"
+   }
+  },
+  "igmp_snooping": false,
+  "ip_subnet": "192.168.1.1/24",
+  "ipv6_client_address_assignment": "slaac",
+  "ipv6_interface_type": "none",
+  "ipv6_pd_start": "::2",
+  "ipv6_pd_stop": "::7d1",
+  "ipv6_ra_enabled": true,
+  "ipv6_ra_preferred_lifetime": 14400,
+  "ipv6_ra_priority": "high",
+  "ipv6_setting_preference": "auto",
+  "is_nat": true,
+  "lte_lan_enabled": true,
+  "mdns_enabled": true,
+  "name": "Default",
+  "networkgroup": "LAN",
+  "purpose": "corporate",
+  "site_id": "660000000000000000000001",
+  "vlan_enabled": false
+ },
+ {
+  "_id": {
+   "$oid": "66000000000000000000000c"
+  },
+  "dhcpd_ip_1": "192.168.11.1",
+  "dhcpd_ip_2": "",
+  "dhcpd_ip_3": "",
+  "dhcpguard_enabled": true,
+  "enabled": true,
+  "external_id": {
+   "$binary": {
+    "base64": "7PLddYACx7iuYAJbMAN46g==",
+    "subType": "04"
+   }
+  },
+  "igmp_snooping": false,
+  "mdns_enabled": true,
+  "name": "IOT",
+  "network_isolation_enabled": false,
+  "purpose": "vlan-only",
+  "site_id": "660000000000000000000001",
+  "vlan": 101,
+  "vlan_enabled": true
+ }
+]

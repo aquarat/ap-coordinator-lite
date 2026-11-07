@@ -1,0 +1,474 @@
+[
+ {
+  "_id": {
+   "$oid": "66000000000000000000000d"
+  },
+  "bridge_index": [
+   {
+    "bridge_name": "br0",
+    "section_index": 1
+   },
+   {
+    "bridge_name": "br0.101",
+    "section_index": 2
+   }
+  ],
+  "bridge_port": [
+   {
+    "bridge_name": "br0",
+    "device_name": "eth0",
+    "port_index": 1
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "mld0",
+    "port_index": 2
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "wifi0ap1",
+    "port_index": 3
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "wifi0ap2",
+    "port_index": 4
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "wifi1ap4",
+    "port_index": 6
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "wifi1ap5",
+    "port_index": 7
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "wifi2ap8",
+    "port_index": 10
+   },
+   {
+    "bridge_name": "br0.101",
+    "device_name": "wifi0ap6",
+    "port_index": 1
+   },
+   {
+    "bridge_name": "br0.101",
+    "device_name": "eth0.101",
+    "port_index": 2
+   },
+   {
+    "bridge_name": "br0.101",
+    "device_name": "wifi0ap2.101",
+    "port_index": 3
+   }
+  ],
+  "flags": 1,
+  "mac": "94:2a:6f:00:20:aa",
+  "netconf": [
+   {
+    "device_name": "br0",
+    "section_index": 1
+   },
+   {
+    "device_name": "br0.101",
+    "section_index": 13
+   },
+   {
+    "device_name": "eth0",
+    "section_index": 2
+   },
+   {
+    "device_name": "wifi0ap0",
+    "section_index": 3
+   },
+   {
+    "device_name": "wifi0ap1",
+    "section_index": 4
+   },
+   {
+    "device_name": "wifi0ap6",
+    "section_index": 12
+   },
+   {
+    "device_name": "wifi0ap2",
+    "section_index": 5
+   },
+   {
+    "device_name": "wifi1ap3",
+    "section_index": 6
+   },
+   {
+    "device_name": "wifi1ap4",
+    "section_index": 7
+   },
+   {
+    "device_name": "wifi1ap5",
+    "section_index": 8
+   },
+   {
+    "device_name": "wifi2ap7",
+    "section_index": 10
+   },
+   {
+    "device_name": "wifi2ap8",
+    "section_index": 11
+   },
+   {
+    "device_name": "eth0.101",
+    "section_index": 14
+   },
+   {
+    "device_name": "wifi0ap2.101",
+    "section_index": 15
+   },
+   {
+    "device_name": "mld0",
+    "section_index": 9
+   }
+  ],
+  "site_id": "660000000000000000000001",
+  "wireless": [
+   {
+    "device_name": "wifi1ap3",
+    "first_on_radio": true,
+    "flags": 0,
+    "id_or_name": "660000000000000000000007",
+    "mld_index": 0,
+    "radio_name": "wifi1",
+    "section_index": 4,
+    "station_mode": false,
+    "vap_index": 3,
+    "vap_index_on_radio": 0
+   },
+   {
+    "device_name": "wifi1ap4",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "66000000000000000000000a",
+    "radio_name": "wifi1",
+    "section_index": 5,
+    "station_mode": false,
+    "vap_index": 4,
+    "vap_index_on_radio": 1
+   },
+   {
+    "device_name": "wifi1ap5",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "660000000000000000000006",
+    "radio_name": "wifi1",
+    "section_index": 6,
+    "station_mode": false,
+    "vap_index": 5,
+    "vap_index_on_radio": 2
+   },
+   {
+    "device_name": "wifi2ap7",
+    "first_on_radio": true,
+    "flags": 0,
+    "id_or_name": "660000000000000000000007",
+    "mld_index": 0,
+    "radio_name": "wifi2",
+    "section_index": 8,
+    "station_mode": false,
+    "vap_index": 7,
+    "vap_index_on_radio": 0
+   },
+   {
+    "device_name": "wifi2ap8",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "660000000000000000000006",
+    "radio_name": "wifi2",
+    "section_index": 9,
+    "station_mode": false,
+    "vap_index": 8,
+    "vap_index_on_radio": 1
+   },
+   {
+    "device_name": "wifi0ap0",
+    "first_on_radio": true,
+    "flags": 0,
+    "id_or_name": "660000000000000000000007",
+    "mld_index": 0,
+    "radio_name": "wifi0",
+    "section_index": 1,
+    "station_mode": false,
+    "vap_index": 0,
+    "vap_index_on_radio": 0
+   },
+   {
+    "device_name": "wifi0ap1",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "66000000000000000000000a",
+    "radio_name": "wifi0",
+    "section_index": 2,
+    "station_mode": false,
+    "vap_index": 1,
+    "vap_index_on_radio": 1
+   },
+   {
+    "device_name": "wifi0ap6",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "66000000000000000000000b",
+    "radio_name": "wifi0",
+    "section_index": 7,
+    "station_mode": false,
+    "vap_index": 6,
+    "vap_index_on_radio": 3
+   },
+   {
+    "device_name": "wifi0ap2",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "660000000000000000000006",
+    "radio_name": "wifi0",
+    "section_index": 3,
+    "station_mode": false,
+    "vap_index": 2,
+    "vap_index_on_radio": 2
+   }
+  ]
+ },
+ {
+  "_id": {
+   "$oid": "66000000000000000000000e"
+  },
+  "bridge_index": [
+   {
+    "bridge_name": "br0",
+    "section_index": 1
+   },
+   {
+    "bridge_name": "br0.101",
+    "section_index": 2
+   }
+  ],
+  "bridge_port": [
+   {
+    "bridge_name": "br0",
+    "device_name": "eth0",
+    "port_index": 1
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "mld0",
+    "port_index": 2
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "wifi0ap6",
+    "port_index": 8
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "wifi0ap1",
+    "port_index": 3
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "wifi1ap7",
+    "port_index": 9
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "wifi1ap3",
+    "port_index": 5
+   },
+   {
+    "bridge_name": "br0",
+    "device_name": "wifi2ap5",
+    "port_index": 7
+   },
+   {
+    "bridge_name": "br0.101",
+    "device_name": "wifi0ap8",
+    "port_index": 1
+   },
+   {
+    "bridge_name": "br0.101",
+    "device_name": "eth0.101",
+    "port_index": 2
+   },
+   {
+    "bridge_name": "br0.101",
+    "device_name": "wifi0ap1.101",
+    "port_index": 3
+   }
+  ],
+  "flags": 1,
+  "mac": "94:2a:6f:00:10:2e",
+  "netconf": [
+   {
+    "device_name": "br0",
+    "section_index": 1
+   },
+   {
+    "device_name": "br0.101",
+    "section_index": 13
+   },
+   {
+    "device_name": "eth0",
+    "section_index": 2
+   },
+   {
+    "device_name": "wifi0ap0",
+    "section_index": 3
+   },
+   {
+    "device_name": "wifi0ap6",
+    "section_index": 9
+   },
+   {
+    "device_name": "wifi0ap8",
+    "section_index": 12
+   },
+   {
+    "device_name": "wifi0ap1",
+    "section_index": 4
+   },
+   {
+    "device_name": "wifi1ap2",
+    "section_index": 5
+   },
+   {
+    "device_name": "wifi1ap7",
+    "section_index": 10
+   },
+   {
+    "device_name": "wifi1ap3",
+    "section_index": 6
+   },
+   {
+    "device_name": "wifi2ap4",
+    "section_index": 7
+   },
+   {
+    "device_name": "wifi2ap5",
+    "section_index": 8
+   },
+   {
+    "device_name": "eth0.101",
+    "section_index": 14
+   },
+   {
+    "device_name": "wifi0ap1.101",
+    "section_index": 15
+   },
+   {
+    "device_name": "mld0",
+    "section_index": 11
+   }
+  ],
+  "site_id": "660000000000000000000001",
+  "wireless": [
+   {
+    "device_name": "wifi1ap2",
+    "first_on_radio": true,
+    "flags": 0,
+    "id_or_name": "660000000000000000000007",
+    "mld_index": 0,
+    "radio_name": "wifi1",
+    "section_index": 3,
+    "station_mode": false,
+    "vap_index": 2,
+    "vap_index_on_radio": 0
+   },
+   {
+    "device_name": "wifi1ap7",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "66000000000000000000000a",
+    "radio_name": "wifi1",
+    "section_index": 8,
+    "station_mode": false,
+    "vap_index": 7,
+    "vap_index_on_radio": 2
+   },
+   {
+    "device_name": "wifi1ap3",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "660000000000000000000006",
+    "radio_name": "wifi1",
+    "section_index": 4,
+    "station_mode": false,
+    "vap_index": 3,
+    "vap_index_on_radio": 1
+   },
+   {
+    "device_name": "wifi2ap4",
+    "first_on_radio": true,
+    "flags": 0,
+    "id_or_name": "660000000000000000000007",
+    "mld_index": 0,
+    "radio_name": "wifi2",
+    "section_index": 5,
+    "station_mode": false,
+    "vap_index": 4,
+    "vap_index_on_radio": 0
+   },
+   {
+    "device_name": "wifi2ap5",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "660000000000000000000006",
+    "radio_name": "wifi2",
+    "section_index": 6,
+    "station_mode": false,
+    "vap_index": 5,
+    "vap_index_on_radio": 1
+   },
+   {
+    "device_name": "wifi0ap0",
+    "first_on_radio": true,
+    "flags": 0,
+    "id_or_name": "660000000000000000000007",
+    "mld_index": 0,
+    "radio_name": "wifi0",
+    "section_index": 1,
+    "station_mode": false,
+    "vap_index": 0,
+    "vap_index_on_radio": 0
+   },
+   {
+    "device_name": "wifi0ap6",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "66000000000000000000000a",
+    "radio_name": "wifi0",
+    "section_index": 7,
+    "station_mode": false,
+    "vap_index": 6,
+    "vap_index_on_radio": 2
+   },
+   {
+    "device_name": "wifi0ap8",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "66000000000000000000000b",
+    "radio_name": "wifi0",
+    "section_index": 9,
+    "station_mode": false,
+    "vap_index": 8,
+    "vap_index_on_radio": 3
+   },
+   {
+    "device_name": "wifi0ap1",
+    "first_on_radio": false,
+    "flags": 0,
+    "id_or_name": "660000000000000000000006",
+    "radio_name": "wifi0",
+    "section_index": 2,
+    "station_mode": false,
+    "vap_index": 1,
+    "vap_index_on_radio": 1
+   }
+  ]
+ }
+]
