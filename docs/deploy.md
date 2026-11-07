@@ -32,9 +32,10 @@ Browser ─► reverse proxy [SSO, secret header] ─► :8081 web UI (not publi
 docker build -t ap-coordinator-lite:$(git rev-parse --short HEAD) .
 ```
 
-The image is distroless and runs as `nonroot` (uid 65532), so the data directory must be
-writable by that uid: `mkdir -p data && sudo chown 65532 data && chmod 700 data`. The database
-holds WLAN passphrases and AP keys, so keep it private.
+The image is distroless and runs as `nonroot` (uid 65532). A named Docker volume works as it
+is. A bind-mounted directory must be writable by that uid, which is what the examples here
+use: `mkdir -p data && sudo chown 65532 data && chmod 700 data`. The database holds WLAN
+passphrases and AP keys, so keep it private.
 
 ## 2. Import from the old controller
 

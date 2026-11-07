@@ -192,7 +192,7 @@ func main() {
 			os.Exit(1)
 		}
 		now := time.Now()
-		log.Info("demo: simulating the last 7 days (takes a few seconds)")
+		log.Info("demo: simulating the last 7 days (can take up to a minute)")
 		if err := sim.Backfill(ctx, now.Add(-7*24*time.Hour), now.Add(-3*time.Hour), 5*time.Minute); err == nil {
 			err = sim.Backfill(ctx, now.Add(-3*time.Hour), time.Now(), time.Minute)
 		} else {

@@ -5,9 +5,12 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ap-coordinator-lite ./cmd/ap-coordinator-lite
+RUN mkdir -p /out/data
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/ap-coordinator-lite /ap-coordinator-lite
+# Owned by nonroot (uid 65532) so named and anonymous volumes are writable.
+COPY --from=build --chown=65532:65532 /out/data /data
 VOLUME /data
 # 8080: device inform endpoint (host-mode published). 8081: web UI (Traefik only).
 EXPOSE 8080 8081

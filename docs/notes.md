@@ -88,3 +88,23 @@ day.
   stylesheet from a browser or CDN cache.
 - With stop-first container updates, make sure the node can pull the new image before the old
   container stops, or the controller is down until it can.
+
+## 2026-11-07: Docker image tested
+
+Built with `--no-cache` on arm64 (Docker 29.8.1). amd64 has not been built.
+No APs were involved.
+
+- The build works: 28.2 MB image, running as `nonroot`.
+- The setup in `docs/deploy.md` works: a data directory owned by uid 65532 gives a healthy
+  container, `/healthz` 200, UI 401 without forward-auth headers and 200 with them. Memory was
+  7.3 MiB with an empty database.
+- Without that directory (a named volume, or no `-v` at all) the container exited 1 with
+  `store: schema: unable to open database file (14)`, because `VOLUME /data` was root-owned
+  and the process isn't. Fixed: the image now creates `/data` owned by nonroot. No `-v`, a
+  named volume (data kept across a new container) and a writable bind mount are all healthy.
+  A bind mount the process can't write to still fails with that error, as `docs/deploy.md`
+  explains.
+- `-demo` works in the container (21.6 MiB), but Docker reports it unhealthy: the healthcheck
+  uses inform `:8080`, which demo doesn't start. Left as it is. Startup took 32 s on 20 cores
+  and the UI doesn't answer until the backfill finishes, so the log line and README now say
+  it can take up to a minute.

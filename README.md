@@ -89,6 +89,8 @@ go run ./cmd/ap-coordinator-lite -demo
 # open http://localhost:8081
 ```
 
+The UI can take up to a minute to appear while the demo simulates a week of history.
+
 Building (the Go version is pinned in `mise.toml`):
 
 ```sh
